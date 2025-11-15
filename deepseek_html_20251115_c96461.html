@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You U Stand - Nursing Exam Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .logo {
+            color: #b21f1f;
+            font-weight: bold;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: #b21f1f;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .success-message {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .exam-info {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .info-item {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .info-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .timer {
+            background: #b21f1f;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .question-container {
+            flex: 3;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .question-nav {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .question-number {
+            font-size: 1.2rem;
+            color: #1a2a6c;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+        
+        .options {
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            display: block;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            border-color: #1a2a6c;
+        }
+        
+        .option.selected {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+        
+        button:hover {
+            background: #0d1b4d;
+        }
+        
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .flag-btn {
+            background: #fdbb2d;
+            color: #333;
+        }
+        
+        .flag-btn:hover {
+            background: #e6a10f;
+        }
+        
+        .submit-btn {
+            background: #b21f1f;
+            font-weight: bold;
+        }
+        
+        .submit-btn:hover {
+            background: #8a1919;
+        }
+        
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .nav-item {
+            padding: 10px;
+            text-align: center;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.current {
+            background: #1a2a6c;
+            color: white;
+            border-color: #1a2a6c;
+        }
+        
+        .nav-item.answered {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .nav-item.flagged {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #1a2a6c;
+            font-size: 1.3rem;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h3 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h2 {
+            color: #1a2a6c;
+            margin-bottom: 15px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .nav-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .exam-info {
+                flex-direction: column;
+            }
+            
+            .info-item {
+                margin-bottom: 10px;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">You U Stand</div>
+            <h1>Nursing Exam Simulator</h1>
+            <p class="subtitle">200 Questions - 2 Sections (100 questions each, 2 hours per section)</p>
+            <div class="success-message">
+                حققوا النجاح - Achieve Success
+            </div>
+        </header>
+        
+        <div class="instructions">
+            <h3>Exam Instructions</h3>
+            <ul>
+                <li>This exam consists of 200 questions divided into two sections of 100 questions each.</li>
+                <li>You have 2 hours to complete each section (4 hours total).</li>
+                <li>Answer all questions by selecting the best option.</li>
+                <li>You can flag questions for review and navigate between questions using the question navigation panel.</li>
+                <li>Once you submit a section, you cannot return to it.</li>
+            </ul>
+        </div>
+        
+        <div class="exam-info">
+            <div class="info-item">
+                <div>Current Section</div>
+                <div class="info-value" id="current-section">Section 1 of 2</div>
+            </div>
+            <div class="info-item">
+                <div>Questions Answered</div>
+                <div class="info-value" id="answered-count">0/100</div>
+            </div>
+            <div class="info-item">
+                <div>Questions Flagged</div>
+                <div class="info-value" id="flagged-count">0</div>
+            </div>
+            <div class="info-item">
+                <div>Time Remaining</div>
+                <div class="info-value timer" id="timer">02:00:00</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="question-container">
+                <div class="question-number">Question <span id="current-question">1</span> of 100</div>
+                <div class="question-text" id="question-text">
+                    Identify the rhythm showing rapid, narrow QRS complexes with no visible P waves.
+                </div>
+                
+                <div class="options" id="options-container">
+                    <label class="option">
+                        <input type="radio" name="answer" value="A"> A. Atrial fibrillation
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="B"> B. SVT
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="C"> C. Ventricular tachycardia
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="D"> D. Sinus tachycardia
+                    </label>
+                </div>
+                
+                <div class="navigation">
+                    <button id="prev-btn" disabled>Previous</button>
+                    <button id="flag-btn" class="flag-btn">Flag Question</button>
+                    <button id="next-btn">Next</button>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button id="submit-section-btn" class="submit-btn">Submit Section</button>
+                </div>
+            </div>
+            
+            <div class="question-nav">
+                <div class="section-title">Question Navigation</div>
+                <div class="nav-grid" id="nav-grid">
+                    <!-- Navigation items will be generated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Section Completion Modal -->
+    <div class="modal" id="section-modal">
+        <div class="modal-content">
+            <h2>Section Complete</h2>
+            <p>You have completed Section <span id="completed-section">1</span>.</p>
+            <p>Questions Answered: <span id="section-answered">0</span>/100</p>
+            <p>Do you want to proceed to the next section?</p>
+            <div class="modal-buttons">
+                <button id="continue-btn">Continue to Next Section</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Exam Completion Modal -->
+    <div class="modal" id="completion-modal">
+        <div class="modal-content">
+            <h2>Exam Complete!</h2>
+            <p>Congratulations! You have completed the entire exam.</p>
+            <p>Your results have been recorded.</p>
+            <div class="modal-buttons">
+                <button id="review-btn">Review Results</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample questions data (in a real app, this would be much larger)
+        const questions = [
+            {
+                id: 1,
+                text: "Identify the rhythm showing rapid, narrow QRS complexes with no visible P waves.",
+                options: [
+                    "A. Atrial fibrillation",
+                    "B. SVT",
+                    "C. Ventricular tachycardia",
+                    "D. Sinus tachycardia"
+                ],
+                correct: "B"
+            },
+            {
+                id: 2,
+                text: "During physical assessment, which finding is considered normal?",
+                options: [
+                    "A. Brittle nails",
+                    "B. Cyanosis",
+                    "C. Warm skin",
+                    "D. Clubbing of fingers"
+                ],
+                correct: "C"
+            },
+            {
+                id: 3,
+                text: "How many times should a pregnant woman visit the hospital during pregnancy (for routine checkups)?",
+                options: [
+                    "A. Every 2 weeks",
+                    "B. Every 4 weeks (until 28 weeks)",
+                    "C. Only once per trimester",
+                    "D. Every week from the start"
+                ],
+                correct: "B"
+            },
+            {
+                id: 4,
+                text: "A patient with DVT is at risk for which complication?",
+                options: [
+                    "A. Pulmonary embolism",
+                    "B. Stroke",
+                    "C. Myocardial infarction",
+                    "D. Cardiac arrest"
+                ],
+                correct: "A"
+            },
+            {
+                id: 5,
+                text: "Hirschsprung's disease is characterized by which stool pattern?",
+                options: [
+                    "A. Watery stool",
+                    "B. Bloody stool",
+                    "C. Ribbon-like stool",
+                    "D. Hard pellet stool"
+                ],
+                correct: "C"
+            },
+            {
+                id: 6,
+                text: "Which patient should the nurse assess first?",
+                options: [
+                    "A. COPD patient with O2 saturation 95%",
+                    "B. Patient with mild headache",
+                    "C. Patient with chronic back pain",
+                    "D. Postoperative patient sleeping"
+                ],
+                correct: "A"
+            },
+            {
+                id: 7,
+                text: "When should a patient take antihypertensive medication for best effect?",
+                options: [
+                    "A. In the morning",
+                    "B. At bedtime",
+                    "C. Before meals",
+                    "D. After exercise"
+                ],
+                correct: "A"
+            },
+            {
+                id: 8,
+                text: "An ultrasound shows an ovum located outside the uterus. The nurse identifies this as:",
+                options: [
+                    "A. Ovarian cyst",
+                    "B. Ectopic pregnancy in fallopian tube",
+                    "C. Endometriosis",
+                    "D. Hydatidiform mole"
+                ],
+                correct: "B"
+            },
+            {
+                id: 9,
+                text: "Barlow test is used to assess:",
+                options: [
+                    "A. Hip dislocation in infants",
+                    "B. Reflex response",
+                    "C. Foot deformities",
+                    "D. Spinal curvature"
+                ],
+                correct: "A"
+            },
+            {
+                id: 10,
+                text: "Which organ is affected by pyloric stenosis?",
+                options: [
+                    "A. Stomach",
+                    "B. Small intestine",
+                    "C. Esophagus",
+                    "D. Colon"
+                ],
+                correct: "A"
+            }
+        ];
+
+        // In a real implementation, we would have 200 questions
+        // For this demo, we'll duplicate the questions to simulate a larger set
+        let allQuestions = [];
+        for (let i = 0; i < 20; i++) {
+            allQuestions = allQuestions.concat(questions.map(q => ({
+                ...q,
+                id: i * 10 + q.id
+            })));
+        }
+
+        // State management
+        let currentSection = 1;
+        let currentQuestionIndex = 0;
+        let answers = Array(200).fill(null);
+        let flaggedQuestions = Array(200).fill(false);
+        let sectionTimeRemaining = 2 * 60 * 60; // 2 hours in seconds
+        let timerInterval;
+
+        // DOM elements
+        const currentQuestionEl = document.getElementById('current-question');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const flagBtn = document.getElementById('flag-btn');
+        const submitSectionBtn = document.getElementById('submit-section-btn');
+        const navGridEl = document.getElementById('nav-grid');
+        const currentSectionEl = document.getElementById('current-section');
+        const answeredCountEl = document.getElementById('answered-count');
+        const flaggedCountEl = document.getElementById('flagged-count');
+        const timerEl = document.getElementById('timer');
+        const sectionModal = document.getElementById('section-modal');
+        const completionModal = document.getElementById('completion-modal');
+        const completedSectionEl = document.getElementById('completed-section');
+        const sectionAnsweredEl = document.getElementById('section-answered');
+        const continueBtn = document.getElementById('continue-btn');
+        const reviewBtn = document.getElementById('review-btn');
+
+        // Initialize the exam
+        function initExam() {
+            renderQuestionNavigation();
+            loadQuestion(0);
+            startTimer();
+            updateStats();
+        }
+
+        // Render question navigation grid
+        function renderQuestionNavigation() {
+            navGridEl.innerHTML = '';
+            const startIndex = (currentSection - 1) * 100;
+            
+            for (let i = startIndex; i < startIndex + 100; i++) {
+                const navItem = document.createElement('div');
+                navItem.className = 'nav-item';
+                if (i === currentQuestionIndex) navItem.classList.add('current');
+                if (answers[i] !== null) navItem.classList.add('answered');
+                if (flaggedQuestions[i]) navItem.classList.add('flagged');
+                navItem.textContent = i + 1;
+                navItem.addEventListener('click', () => loadQuestion(i));
+                navGridEl.appendChild(navItem);
+            }
+        }
+
+        // Load a specific question
+        function loadQuestion(index) {
+            const startIndex = (currentSection - 1) * 100;
+            const endIndex = startIndex + 100;
+            
+            if (index < startIndex || index >= endIndex) return;
+            
+            currentQuestionIndex = index;
+            const question = allQuestions[index];
+            
+            currentQuestionEl.textContent = index + 1;
+            questionTextEl.textContent = question.text;
+            
+            // Clear previous options
+            optionsContainerEl.innerHTML = '';
+            
+            // Add new options
+            question.options.forEach(option => {
+                const optionEl = document.createElement('label');
+                optionEl.className = 'option';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'answer';
+                input.value = option.charAt(0); // A, B, C, or D
+                
+                // Check if this option was previously selected
+                if (answers[index] === input.value) {
+                    input.checked = true;
+                    optionEl.classList.add('selected');
+                }
+                
+                input.addEventListener('change', () => {
+                    // Remove selected class from all options
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to current option
+                    optionEl.classList.add('selected');
+                    
+                    // Save answer
+                    answers[index] = input.value;
+                    updateStats();
+                    updateNavigation();
+                });
+                
+                optionEl.appendChild(input);
+                optionEl.appendChild(document.createTextNode(option));
+                optionsContainerEl.appendChild(optionEl);
+            });
+            
+            // Update navigation buttons
+            prevBtn.disabled = index === startIndex;
+            nextBtn.disabled = index === endIndex - 1;
+            
+            // Update flag button
+            flagBtn.textContent = flaggedQuestions[index] ? 'Unflag Question' : 'Flag Question';
+            
+            updateNavigation();
+        }
+
+        // Update question navigation highlights
+        function updateNavigation() {
+            const startIndex = (currentSection - 1) * 100;
+            const navItems = navGridEl.querySelectorAll('.nav-item');
+            
+            navItems.forEach((item, index) => {
+                item.classList.remove('current', 'answered');
+                
+                if (index === currentQuestionIndex - startIndex) {
+                    item.classList.add('current');
+                }
+                
+                if (answers[startIndex + index] !== null) {
+                    item.classList.add('answered');
+                }
+                
+                if (flaggedQuestions[startIndex + index]) {
+                    item.classList.add('flagged');
+                } else {
+                    item.classList.remove('flagged');
+                }
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            const startIndex = (currentSection - 1) * 100;
+            const endIndex = startIndex + 100;
+            
+            const answered = answers.slice(startIndex, endIndex).filter(a => a !== null).length;
+            const flagged = flaggedQuestions.slice(startIndex, endIndex).filter(f => f).length;
+            
+            answeredCountEl.textContent = `${answered}/100`;
+            flaggedCountEl.textContent = flagged;
+        }
+
+        // Start the timer
+        function startTimer() {
+            clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                sectionTimeRemaining--;
+                
+                if (sectionTimeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmitSection();
+                    return;
+                }
+                
+                const hours = Math.floor(sectionTimeRemaining / 3600);
+                const minutes = Math.floor((sectionTimeRemaining % 3600) / 60);
+                const seconds = sectionTimeRemaining % 60;
+                
+                timerEl.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Navigate to previous question
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > (currentSection - 1) * 100) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        });
+
+        // Navigate to next question
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < (currentSection * 100) - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            }
+        });
+
+        // Flag/unflag current question
+        flagBtn.addEventListener('click', () => {
+            flaggedQuestions[currentQuestionIndex] = !flaggedQuestions[currentQuestionIndex];
+            flagBtn.textContent = flaggedQuestions[currentQuestionIndex] ? 'Unflag Question' : 'Flag Question';
+            updateNavigation();
+            updateStats();
+        });
+
+        // Submit section
+        submitSectionBtn.addEventListener('click', () => {
+            const startIndex = (currentSection - 1) * 100;
+            const endIndex = startIndex + 100;
+            const answered = answers.slice(startIndex, endIndex).filter(a => a !== null).length;
+            
+            completedSectionEl.textContent = currentSection;
+            sectionAnsweredEl.textContent = answered;
+            sectionModal.style.display = 'flex';
+        });
+
+        // Continue to next section
+        continueBtn.addEventListener('click', () => {
+            sectionModal.style.display = 'none';
+            
+            if (currentSection < 2) {
+                currentSection++;
+                currentSectionEl.textContent = `Section ${currentSection} of 2`;
+                sectionTimeRemaining = 2 * 60 * 60; // Reset to 2 hours
+                startTimer();
+                loadQuestion((currentSection - 1) * 100);
+                renderQuestionNavigation();
+                updateStats();
+            } else {
+                // Exam completed
+                completionModal.style.display = 'flex';
+            }
+        });
+
+        // Review results
+        reviewBtn.addEventListener('click', () => {
+            // In a real implementation, this would show detailed results
+            alert('Results review functionality would be implemented here.');
+        });
+
+        // Auto-submit section when time runs out
+        function autoSubmitSection() {
+            const startIndex = (currentSection - 1) * 100;
+            const endIndex = startIndex + 100;
+            const answered = answers.slice(startIndex, endIndex).filter(a => a !== null).length;
+            
+            completedSectionEl.textContent = currentSection;
+            sectionAnsweredEl.textContent = answered;
+            sectionModal.style.display = 'flex';
+        }
+
+        // Initialize the exam when the page loads
+        window.addEventListener('load', initExam);
+    </script>
+</body>
+</html>
